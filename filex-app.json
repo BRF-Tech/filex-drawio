@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "drawio",
-  "version": "32.7.7",
+  "version": "32.7.10",
   "filex": ">=0.48.0",
   "label": {
     "en": "draw.io",
@@ -48,8 +48,8 @@
   },
   "ui": {
     "bundle": {
-      "url": "https://github.com/BRF-Tech/filex-drawio/releases/download/v32.7.7/ui.zip",
-      "sha256": "13a0505f23aeadfff7ef0286e485f7367266bd1f06dbf975640902082ab8ce01"
+      "url": "https://github.com/BRF-Tech/filex-drawio/releases/download/v32.7.10/ui.zip",
+      "sha256": "dfa2755fc970a822ca80f1ccd3d6e68c87f3110c34e69d442035c99afb22d235"
     },
     "package_fetch": true
   },
