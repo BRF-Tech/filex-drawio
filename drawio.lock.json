@@ -1,5 +1,8 @@
 {
-  "version": "33.0.2",
-  "url": "https://github.com/jgraph/drawio/releases/download/v33.0.2/draw.war",
-  "sha256": "dc0f260e0b5552407a9f41713947e3c0a900b1b4af8c7a657b4e978c062a959c"
+  "version": "33.0.3",
+  "repo": "https://github.com/jgraph/drawio.git",
+  "tag": "v33.0.3",
+  "commit": "a8eacfb7a481caaafceef5ab7dd7453d12bb1c50",
+  "tree": "2bd5d39450eea422bae67dd8983f5af5d9f374a9",
+  "sha256": "07eaba44beb6e818004257f7e411b001e66a412d07f8e5515b72626bcdf9a7e2"
 }
