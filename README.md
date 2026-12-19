@@ -14,7 +14,7 @@ was opened with, through filex.
 
 | | |
 |---|---|
-| draw.io | **33.0.2** ([release](https://github.com/jgraph/drawio/releases/tag/v33.0.2), pinned by sha256 in [`drawio.lock.json`](drawio.lock.json)) |
+| draw.io | **33.0.2** ([release](https://github.com/jgraph/drawio/releases/tag/v33.0.2), pinned in [`drawio.lock.json`](drawio.lock.json)) |
 | Package (`ui.zip`) | **48.1 MiB** (50.5 MB) zipped, 142 MB unpacked, 3301 files |
 | filex | **0.48.0** or later (`"filex": ">=0.48.0"`) |
 | License | this repository MIT; draw.io Apache 2.0 - see [NOTICE](NOTICE) |
@@ -55,9 +55,13 @@ no module.
 
 [`build.py`](build.py) makes `dist/ui.zip`:
 
-- draw.io's own release, `draw.war`, as it is: every file except `WEB-INF/`
-  and `META-INF/` (the Java servlet parts). The version and sha256 are pinned
-  in `drawio.lock.json`, and a download that does not match is refused.
+- draw.io's web application as its release tag publishes it:
+  `src/main/webapp` of [jgraph/drawio](https://github.com/jgraph/drawio) at
+  the tag's commit, every file except `WEB-INF/` and `META-INF/` (the Java
+  servlet parts). It is what draw.io's own Docker image, `jgraph/drawio`,
+  serves. `drawio.lock.json` pins the tag, its commit, the git tree of
+  `src/main/webapp` and the sha256 of its files, and a source that does not
+  match is refused. `build.py` fetches only that directory, with git.
 - `js/PreConfig.js`, the file draw.io loads first, with two scripts appended:
   - the filex interface SDK ([`vendor/filex-app-ui.iife.js`](vendor/));
   - [`filex-adapter.js`](filex-adapter.js), which puts draw.io in embed mode
@@ -69,25 +73,36 @@ no module.
 Nothing else of draw.io changes.
 
 ```bash
-python build.py            # downloads draw.war (pinned), writes dist/ui.zip, dist/ui.zip.sha256, dist/filex-app.json
-python build.py --stamp    # also writes ui.bundle.url and ui.bundle.sha256 into filex-app.json
+python build.py                   # fetches draw.io's pinned source, writes dist/ui.zip, dist/ui.zip.sha256, dist/filex-app.json
+python build.py --repo ../drawio  # reads it from a local clone of jgraph/drawio instead (still checked against the pins)
+python build.py --stamp           # also pins: the lock's empty fields, ui.bundle.url and ui.bundle.sha256 in filex-app.json
 ```
 
-The build is **reproducible byte for byte** on any machine. draw.io's entries
-are copied with their compressed bytes as they are, the entries this build
-writes are stored uncompressed, and every entry has the same timestamp. This
-matters because `filex-app.json` pins the bundle's sha256: the bundle CI
-builds at a tag must be the one the manifest was stamped with. CI and the
-release refuse a mismatch.
+The build is **reproducible byte for byte** on any machine. draw.io's files
+are read from git's objects, not from a checkout (whose line endings depend
+on the machine), in the order of their paths, and compressed with zlib's
+deflate at its default level. The entries this build writes are stored
+uncompressed, and every entry has the same timestamp. This matters because
+`filex-app.json` pins the bundle's sha256: the bundle CI builds at a tag must
+be the one the manifest was stamped with. CI and the release refuse a
+mismatch. zlib-ng, which compresses differently, is refused.
+
+Versions up to 33.0.2 were made from the release's `draw.war`, which
+stopped with 33.0.3. A lock that names a `draw.war` still builds from it,
+its compressed entries copied as they are and its `NOTICE` naming the
+`draw.war`.
 
 ### Releasing
 
-1. Change `drawio.lock.json` (version, url, sha256) and `filex-app.json`'s
-   `version` to the new draw.io version.
+1. In `drawio.lock.json` set `version`, `tag` (`v<version>`) and `commit`
+   (the tag's commit; left empty, `--stamp` takes it from the tag) and empty
+   `tree` and `sha256`. Set `filex-app.json`'s `version` to the same version.
 2. Write the version's section in `CHANGELOG.md` (`## <version> - ...`, then
    what changed). It becomes the release's notes - what filex shows the
    administrator under **Release notes** when it offers the update.
-3. Run `python build.py --stamp` and commit.
+3. Run `python build.py --stamp` and commit. It checks that the tag still
+   names the commit, fetches the commit's `src/main/webapp`, and writes the
+   tree and sha256 it found into the lock and the bundle's into the manifest.
 4. Tag `v<version>` and push the tag. The [release workflow](.github/workflows/release.yml)
    builds `ui.zip`, checks it against the pinned sha256, and attaches
    `ui.zip`, `ui.zip.sha256` and `filex-app.json` to the GitHub release, whose

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- draw.io comes from its release tag on GitHub (`src/main/webapp` at the tag's commit, as draw.io's Docker image serves it): draw.io no longer publishes `draw.war`.
+
 ## 33.0.2 - 2026-12-20
 
 - playwright-core 1.66.1 (was 1.65.2).
