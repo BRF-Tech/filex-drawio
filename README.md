@@ -88,9 +88,7 @@ be the one the manifest was stamped with. CI and the release refuse a
 mismatch. zlib-ng, which compresses differently, is refused.
 
 Versions up to 33.0.2 were made from the release's `draw.war`, which
-stopped with 33.0.3. A lock that names a `draw.war` still builds from it,
-its compressed entries copied as they are and its `NOTICE` naming the
-`draw.war`.
+stopped with 33.0.3; their tags still hold the build that made them.
 
 ### Releasing
 
