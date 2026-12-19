@@ -15,8 +15,7 @@ What goes into the bundle:
   (jgraph/drawio) serves; from 33.0.3 on, draw.io's releases carry no
   draw.war. The lock pins the release tag, its commit, the git tree of
   src/main/webapp and the sha256 of its files; a source that does not match
-  is refused. A lock with a draw.war url (draw.io 33.0.2 and earlier) builds
-  from that draw.war, as before.
+  is refused.
 - js/PreConfig.js — the file draw.io loads first on a self-hosted domain —
   with two scripts appended: the filex interface SDK (vendor/, the
   @brftech/filex-app-ui IIFE build) and filex-adapter.js, which speaks
@@ -38,15 +37,12 @@ Every entry gets the same timestamp and attributes.
 """
 import argparse
 import hashlib
-import io
 import json
 import os
 import struct
 import subprocess
 import sys
 import time
-import urllib.request
-import zipfile
 import zlib
 from pathlib import Path
 
@@ -68,10 +64,6 @@ SKIP = ('WEB-INF/', 'META-INF/')
 EXTRA = (('filex/blank.xml', HERE / 'template' / 'blank.xml'),
          ('LICENSE', HERE / 'LICENSES' / 'drawio-Apache-2.0.txt'),
          ('NOTICE', HERE / 'NOTICE'))
-# What NOTICE says draw.io's files came from, and what a bundle made from a draw.war says instead.
-NOTICE_SOURCE = ("   its release - src/main/webapp of its release tag; the tag, its commit, the\n"
-                 "   tree and the sha256 of its files are pinned in drawio.lock.json.\n")
-NOTICE_WAR = "   its release - draw.war, version and sha256 pinned in drawio.lock.json.\n"
 
 
 def lf(b: bytes) -> bytes:
@@ -214,15 +206,11 @@ class Writer:
         payload = c.compress(data) + c.flush()
         self.add(name, 8, zlib.crc32(data) & 0xFFFFFFFF, len(payload), len(data), payload)
 
-    def extras(self, names: set[str], war: bool = False) -> None:
+    def extras(self, names: set[str]) -> None:
         for name, path in EXTRA:
             if name in names:
                 sys.exit(f'draw.io already has {name}; choose another name for it')
             data = lf(path.read_bytes())
-            if war and name == 'NOTICE':
-                if NOTICE_SOURCE.encode() not in data:
-                    sys.exit('NOTICE does not say where draw.io comes from as build.py expects (NOTICE_SOURCE)')
-                data = data.replace(NOTICE_SOURCE.encode(), NOTICE_WAR.encode())
             self.stored(name, data)
 
     def finish(self) -> bytes:
@@ -251,63 +239,11 @@ def build(files: dict[str, bytes]) -> tuple[bytes, int]:
     return w.finish(), w.count
 
 
-# ------------------------------------------- draw.war (draw.io 33.0.2 and earlier)
-
-def fetch_war(local: str | None) -> bytes:
-    if local:
-        data = Path(local).read_bytes()
-    else:
-        cache = HERE / 'dist' / f"draw-{LOCK['version']}.war"
-        if cache.exists():
-            data = cache.read_bytes()
-        else:
-            print(f"downloading {LOCK['url']}")
-            with urllib.request.urlopen(LOCK['url']) as r:
-                data = r.read()
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_bytes(data)
-    got = sha256(data)
-    if got != LOCK['sha256']:
-        sys.exit(f"draw.war sha256 {got} is not the pinned {LOCK['sha256']} (drawio.lock.json)")
-    return data
-
-
-def raw_entry(war: bytes, info: zipfile.ZipInfo) -> bytes:
-    """The compressed bytes of one entry, as draw.war holds them."""
-    off = info.header_offset
-    sig, = struct.unpack('<I', war[off:off + 4])
-    if sig != 0x04034B50:
-        sys.exit(f'draw.war: no local header for {info.filename}')
-    nlen, xlen = struct.unpack('<HH', war[off + 26:off + 30])
-    start = off + 30 + nlen + xlen
-    return war[start:start + info.compress_size]
-
-
-def build_war(war: bytes) -> tuple[bytes, int]:
-    """draw.war's entries in its order, with their compressed bytes as they are."""
-    src = zipfile.ZipFile(io.BytesIO(war))
-    w = Writer()
-    names = set()
-    for info in src.infolist():
-        name = info.filename
-        if name.startswith(SKIP) or name.endswith('/'):
-            continue
-        names.add(name)
-        if name == 'js/PreConfig.js':
-            w.stored(name, preconfig(src.read(name)))
-            continue
-        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
-            sys.exit(f'draw.war: {name} uses compression {info.compress_type}; filex serves stored or deflate')
-        w.add(name, info.compress_type, info.CRC, info.compress_size, info.file_size, raw_entry(war, info))
-    w.extras(names, war=True)
-    return w.finish(), w.count
-
-
 # ------------------------------------------------------------------ main
 
 def from_source(args) -> tuple[bytes, int]:
-    # The lock as this build writes it: a lock a bump edited (filex-apps-bot sets version, tag and
-    # commit, empties tree and sha256) keeps the keys of the draw.war it replaced until --stamp.
+    # The lock as this build writes it (filex-apps-bot's bump sets version, tag and commit and
+    # empties tree and sha256; --stamp fills them).
     lock = {'version': LOCK['version'], 'repo': LOCK.get('repo') or DRAWIO_GIT,
             'tag': LOCK.get('tag') or f"v{LOCK['version']}", **{k: LOCK.get(k, '') for k in PINS}}
     if lock['tag'] != f"v{lock['version']}":
@@ -336,15 +272,11 @@ def from_source(args) -> tuple[bytes, int]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--repo', help='a local clone of jgraph/drawio holding the pinned commit')
-    ap.add_argument('--war', help='a local draw.war, for a lock that pins one (checked against it)')
     ap.add_argument('--stamp', action='store_true',
                     help="pin the lock's empty source fields, write ui.bundle.url and sha256 into filex-app.json")
     args = ap.parse_args()
 
-    if 'commit' in LOCK:
-        zipped, files = from_source(args)
-    else:
-        zipped, files = build_war(fetch_war(args.war))
+    zipped, files = from_source(args)
     digest = sha256(zipped)
     dist = HERE / 'dist'
     dist.mkdir(exist_ok=True)
