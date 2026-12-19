@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 33.0.2 - 2026-12-20
 
 - playwright-core 1.66.1 (was 1.65.2).
 - draw.io 33.0.2 (was 32.8.3), draw.io's latest release.
