@@ -14,8 +14,8 @@ was opened with, through filex.
 
 | | |
 |---|---|
-| draw.io | **33.0.2** ([release](https://github.com/jgraph/drawio/releases/tag/v32.6.10), pinned by sha256 in [`drawio.lock.json`](drawio.lock.json)) |
-| Package (`ui.zip`) | **43.2 MiB** (45.3 MB) zipped, 115 MB unpacked, 3067 files |
+| draw.io | **33.0.2** ([release](https://github.com/jgraph/drawio/releases/tag/v33.0.2), pinned by sha256 in [`drawio.lock.json`](drawio.lock.json)) |
+| Package (`ui.zip`) | **48.1 MiB** (50.5 MB) zipped, 142 MB unpacked, 3301 files |
 | filex | **0.48.0** or later (`"filex": ">=0.48.0"`) |
 | License | this repository MIT; draw.io Apache 2.0 - see [NOTICE](NOTICE) |
 
@@ -23,7 +23,7 @@ was opened with, through filex.
 
 In filex's admin panel, **Plugins → Apps → Install an app → GitHub
 repository**. Enter the repository `BRF-Tech/filex-drawio` and, if you want a
-particular version, its tag as the ref (`v32.6.10`). filex reads [`filex-app.json`](filex-app.json), downloads
+particular version, its tag as the ref (`v33.0.2`). filex reads [`filex-app.json`](filex-app.json), downloads
 `ui.zip` from this repository's release, and checks it against the sha256
 the manifest pins. A bundle that does not match is refused.
 
@@ -107,9 +107,12 @@ cd measure && npm install && npx playwright-core install chromium firefox webkit
 node measure/drawio-measure.mjs <path to a filex binary> dist/ui.zip
 ```
 
-Last run (2026-11-08): draw.io 33.0.2 on filex 0.59.0 and on filex 0.48.1
-(the oldest filex the manifest allows), the same in both, in Chrome 156,
-Firefox 159 and WebKit 27.2.
+Last run (2026-12-19): version 33.0.2 of this app on filex 0.71.0 and on
+filex 0.48.1 (the oldest filex the manifest allows), the same in both, in
+Chrome 159, Firefox 162 and WebKit 27.2. The same day, on filex 0.71.0, the
+three browsers also ran it in English and in Turkish, each with filex's
+light and dark theme: open, draw, **Save**, open the saved file again, draw,
+**Save** again, then **New document** and **Save to folder**.
 
 | | Chrome | Firefox | WebKit |
 |---|---|---|---|
