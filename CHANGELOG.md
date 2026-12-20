@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 33.0.3 - 2026-12-20
 
 - draw.io comes from its release tag on GitHub (`src/main/webapp` at the tag's commit, as draw.io's Docker image serves it): draw.io no longer publishes `draw.war`.
 - draw.io 33.0.3 (was 33.0.2), draw.io's latest release.
