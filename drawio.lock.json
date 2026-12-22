@@ -1,8 +1,8 @@
 {
-  "version": "33.0.3",
+  "version": "33.0.7",
   "repo": "https://github.com/jgraph/drawio.git",
-  "tag": "v33.0.3",
-  "commit": "a8eacfb7a481caaafceef5ab7dd7453d12bb1c50",
-  "tree": "2bd5d39450eea422bae67dd8983f5af5d9f374a9",
-  "sha256": "07eaba44beb6e818004257f7e411b001e66a412d07f8e5515b72626bcdf9a7e2"
+  "tag": "v33.0.7",
+  "commit": "1c1cfd357f2c81d99dd441adeea50528736f7525",
+  "tree": "fe2d464b39640d407c2d027f7be76e37b96b0806",
+  "sha256": "d91e00cce131c21f0562076f3227100ee4f2a581d4d13be2f7e6559f9bce9e68"
 }
