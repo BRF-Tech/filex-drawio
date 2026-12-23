@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- draw.io 33.0.8 (was 33.0.7), draw.io's latest release.
+
 ## 33.0.7 - 2026-12-22
 
 - draw.io 33.0.7 (was 33.0.3), draw.io's latest release.
