@@ -14,7 +14,7 @@ was opened with, through filex.
 
 | | |
 |---|---|
-| draw.io | **33.0.7** ([release](https://github.com/jgraph/drawio/releases/tag/v33.0.7), pinned in [`drawio.lock.json`](drawio.lock.json)) |
+| draw.io | **33.0.9** ([release](https://github.com/jgraph/drawio/releases/tag/v33.0.9), pinned in [`drawio.lock.json`](drawio.lock.json)) |
 | Package (`ui.zip`) | **48.1 MiB** (50.5 MB) zipped, 142 MB unpacked, 3301 files |
 | filex | **0.48.0** or later (`"filex": ">=0.48.0"`) |
 | License | this repository MIT; draw.io Apache 2.0 - see [NOTICE](NOTICE) |
